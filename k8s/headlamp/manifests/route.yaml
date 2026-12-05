@@ -1,0 +1,49 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: headlamp
+  namespace: headlamp
+  annotations: # Homepage tile, with live pod numbers from Prometheus
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/group: Lab
+    gethomepage.dev/weight: "10"
+    gethomepage.dev/name: Headlamp
+    gethomepage.dev/description: "See what runs (login: make token)"
+    gethomepage.dev/icon: headlamp.png
+    gethomepage.dev/href: https://headlamp.tail800c53.ts.net
+    gethomepage.dev/pod-selector: app.kubernetes.io/name=headlamp
+    gethomepage.dev/siteMonitor: http://headlamp.headlamp.svc
+    gethomepage.dev/widget.type: prometheusmetric
+    gethomepage.dev/widget.url: http://kube-prometheus-stack-prometheus.monitoring.svc:9090
+    gethomepage.dev/widget.refreshInterval: "30000"
+    gethomepage.dev/widget.metrics.0.label: Pods running
+    gethomepage.dev/widget.metrics.0.query: sum(kube_pod_status_phase{phase="Running"})
+    gethomepage.dev/widget.metrics.1.label: Not running
+    gethomepage.dev/widget.metrics.1.query: sum(kube_pod_status_phase{phase=~"Pending|Failed|Unknown"}) or vector(0)
+    gethomepage.dev/widget.metrics.2.label: Restarts 1h
+    gethomepage.dev/widget.metrics.2.query: round(sum(increase(kube_pod_container_status_restarts_total[1h])))
+spec:
+  parentRefs: [{ name: lab, namespace: gateway, sectionName: https }]
+  hostnames: [headlamp.lab.localhost]
+  rules:
+    - backendRefs: [{ name: headlamp, port: 80 }]
+---
+# Admin login for Headlamp / API (lab only). Token: `make token`
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: lab-admin
+  namespace: headlamp
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: lab-admin
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+subjects:
+  - kind: ServiceAccount
+    name: lab-admin
+    namespace: headlamp

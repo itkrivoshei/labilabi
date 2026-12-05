@@ -1,0 +1,88 @@
+# Prometheus (metrics) + Grafana (dashboards) + exporters + ready-made dashboards
+# kind runs these on 127.0.0.1 only, so they can't be scraped. kube-proxy is replaced by Cilium.
+kubeEtcd: { enabled: false }
+kubeScheduler: { enabled: false }
+kubeControllerManager: { enabled: false }
+kubeProxy: { enabled: false }
+
+prometheus:
+  prometheusSpec:
+    retention: 3d
+    retentionSize: 2GB
+    # pick up ServiceMonitors/PodMonitors/rules from every app, not only this chart
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    resources:
+      requests: { cpu: 100m, memory: 384Mi }
+      limits: { memory: 1Gi }
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes: [ReadWriteOnce]
+          resources: { requests: { storage: 3Gi } }
+
+alertmanager: # sends alerts to Telegram/Discord/... Off until there's somewhere to send them
+  enabled: false
+
+prometheusOperator:
+  resources:
+    requests: { cpu: 20m, memory: 64Mi }
+    limits: { memory: 192Mi }
+  prometheusConfigReloader: # sidecar in the Prometheus pod
+    resources:
+      requests: { cpu: 10m, memory: 16Mi }
+      limits: { memory: 64Mi }
+
+kube-state-metrics:
+  resources:
+    requests: { cpu: 10m, memory: 32Mi }
+    limits: { memory: 128Mi }
+
+prometheus-node-exporter:
+  resources:
+    requests: { cpu: 10m, memory: 24Mi }
+    limits: { memory: 64Mi }
+
+grafana:
+  adminPassword: "" # random password, kept across upgrades. See it: make passwords
+  grafana.ini:
+    server:
+      root_url: https://grafana.lab.localhost
+    dashboards: # open on the cluster overview instead of the empty welcome page
+      default_home_dashboard_path: /var/lib/grafana/dashboards/kubernetes/k8s-views-global.json
+  # Modern Kubernetes dashboards (github.com/dotdc/grafana-dashboards-kubernetes v3.1.0,
+  # pinned by commit). Downloaded when Grafana starts, shown in folder "Kubernetes".
+  dashboardProviders:
+    dashboardproviders.yaml:
+      apiVersion: 1
+      providers:
+        - name: kubernetes
+          folder: Kubernetes
+          type: file
+          disableDeletion: true
+          editable: false
+          options: { path: /var/lib/grafana/dashboards/kubernetes }
+  dashboards:
+    kubernetes:
+      k8s-views-global: { url: "https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/a68e573596d8694c77325e25c1eb32c83a6d588e/dashboards/k8s-views-global.json" }
+      k8s-views-namespaces: { url: "https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/a68e573596d8694c77325e25c1eb32c83a6d588e/dashboards/k8s-views-namespaces.json" }
+      k8s-views-nodes: { url: "https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/a68e573596d8694c77325e25c1eb32c83a6d588e/dashboards/k8s-views-nodes.json" }
+      k8s-views-pods: { url: "https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/a68e573596d8694c77325e25c1eb32c83a6d588e/dashboards/k8s-views-pods.json" }
+  downloadDashboards: # init container that fetches the dashboards above
+    resources:
+      requests: { cpu: 10m, memory: 16Mi }
+      limits: { memory: 64Mi }
+  additionalDataSources:
+    - name: Loki
+      type: loki
+      url: http://loki.monitoring.svc:3100
+  resources:
+    requests: { cpu: 20m, memory: 128Mi }
+    limits: { memory: 384Mi }
+  sidecar: # loads dashboards/datasources from ConfigMaps
+    resources:
+      requests: { cpu: 10m, memory: 32Mi }
+      limits: { memory: 128Mi }
+    datasources:
+      alertmanager: { enabled: false } # Alertmanager is off

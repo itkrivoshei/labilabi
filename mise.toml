@@ -1,0 +1,9 @@
+[tools]
+kind = "0.33.0"
+kubectl = "1.37.3"
+"pipx:ansible-core" = "2.22.0"
+terraform = "1.17.2"
+uv = "0.13.10" # needed to install ansible-core
+
+[env]
+KUBECONFIG = "{{config_root}}/.kube/config"

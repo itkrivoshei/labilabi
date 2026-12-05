@@ -1,0 +1,56 @@
+# Homepage config. Docs: https://gethomepage.dev
+# App tiles are NOT listed here: each app's HTTPRoute has gethomepage.dev/* annotations
+# and Homepage finds them by itself (kubernetes.yaml: gateway: true).
+# New app = add those annotations to its route.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: homepage
+  namespace: homepage
+data:
+  settings.yaml: |
+    title: labilabi
+    theme: dark
+    color: slate
+    headerStyle: clean
+    statusStyle: dot
+    useEqualHeights: true
+    hideVersion: true
+    layout:
+      Lab: { style: row, columns: 3, icon: mdi-kubernetes }
+      Apps: { style: row, columns: 3, icon: mdi-apps }
+      Links: { style: row, columns: 4 }
+
+  kubernetes.yaml: |
+    mode: cluster
+    gateway: true
+    ingress: false
+
+  widgets.yaml: |
+    - kubernetes:
+        cluster: { show: true, cpu: true, memory: true, showLabel: true, label: homelab }
+        nodes: { show: true, cpu: true, memory: true, showLabel: true }
+    - search:
+        provider: duckduckgo
+        target: _blank
+    - datetime:
+        text_size: xl
+        format: { dateStyle: long, timeStyle: short, hourCycle: h23 }
+
+  services.yaml: "[]"
+
+  bookmarks.yaml: |
+    - Links:
+        - Kubernetes docs:
+            - { icon: kubernetes.png, href: "https://kubernetes.io/docs/" }
+        - Grafana docs:
+            - { icon: grafana.png, href: "https://grafana.com/docs/grafana/latest/" }
+        - Homepage docs:
+            - { icon: homepage.png, href: "https://gethomepage.dev" }
+        - r/homelab:
+            - { icon: reddit.png, href: "https://www.reddit.com/r/homelab/" }
+
+  docker.yaml: "{}"
+  proxmox.yaml: "{}"
+  custom.css: ""
+  custom.js: ""

@@ -1,0 +1,6 @@
+# CPU/RAM numbers for `kubectl top`, Homepage and autoscaling
+args:
+  - --kubelet-insecure-tls # kind's kubelet certs are self-signed
+resources:
+  requests: { cpu: 20m, memory: 32Mi }
+  limits: { memory: 128Mi }

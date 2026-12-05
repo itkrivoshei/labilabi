@@ -1,0 +1,63 @@
+# Grafana "Logs" dashboard: pick namespace/container, search text, read logs from Loki.
+# Grafana's sidecar loads every ConfigMap labelled grafana_dashboard: "1".
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lab-logs-dashboard
+  namespace: monitoring
+  labels: { grafana_dashboard: "1" }
+data:
+  lab-logs.json: |
+    {
+      "title": "Logs",
+      "uid": "lab-logs",
+      "tags": ["logs", "loki"],
+      "editable": false,
+      "schemaVersion": 39,
+      "time": { "from": "now-1h", "to": "now" },
+      "refresh": "30s",
+      "templating": {
+        "list": [
+          { "name": "datasource", "label": "Loki", "type": "datasource", "query": "loki", "hide": 2 },
+          {
+            "name": "namespace", "label": "Namespace", "type": "query",
+            "datasource": { "type": "loki", "uid": "$datasource" },
+            "query": { "type": 1, "label": "k8s_namespace_name", "stream": "", "refId": "ns" },
+            "refresh": 2, "sort": 1, "includeAll": true, "multi": true, "allValue": ".+",
+            "current": { "text": "All", "value": "$__all" }
+          },
+          {
+            "name": "container", "label": "Container", "type": "query",
+            "datasource": { "type": "loki", "uid": "$datasource" },
+            "query": { "type": 1, "label": "k8s_container_name", "stream": "{k8s_namespace_name=~\"$namespace\"}", "refId": "c" },
+            "refresh": 2, "sort": 1, "includeAll": true, "multi": true, "allValue": ".+",
+            "current": { "text": "All", "value": "$__all" }
+          },
+          { "name": "search", "label": "Search text", "type": "textbox", "query": "" }
+        ]
+      },
+      "panels": [
+        {
+          "type": "timeseries", "title": "Log lines per minute",
+          "gridPos": { "h": 7, "w": 24, "x": 0, "y": 0 },
+          "datasource": { "type": "loki", "uid": "$datasource" },
+          "targets": [{
+            "refId": "A",
+            "expr": "sum by (k8s_container_name) (count_over_time({k8s_namespace_name=~\"$namespace\", k8s_container_name=~\"$container\"} |= \"$search\" [1m]))",
+            "legendFormat": "{{k8s_container_name}}"
+          }],
+          "fieldConfig": { "defaults": { "custom": { "drawStyle": "bars", "fillOpacity": 80, "stacking": { "mode": "normal" } } } },
+          "options": { "legend": { "displayMode": "list", "placement": "right" } }
+        },
+        {
+          "type": "logs", "title": "Logs",
+          "gridPos": { "h": 22, "w": 24, "x": 0, "y": 7 },
+          "datasource": { "type": "loki", "uid": "$datasource" },
+          "targets": [{
+            "refId": "A",
+            "expr": "{k8s_namespace_name=~\"$namespace\", k8s_container_name=~\"$container\"} |= \"$search\""
+          }],
+          "options": { "showTime": true, "wrapLogMessage": true, "sortOrder": "Descending", "enableLogDetails": true, "prettifyLogMessage": false }
+        }
+      ]
+    }

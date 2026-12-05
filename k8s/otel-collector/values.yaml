@@ -1,0 +1,32 @@
+# OpenTelemetry Collector on every node: reads pod logs, adds pod/namespace labels,
+# sends them to Loki over OTLP.
+mode: daemonset
+
+image:
+  repository: otel/opentelemetry-collector-k8s
+  tag: "0.166.0"
+
+presets:
+  logsCollection:
+    enabled: true
+  kubernetesAttributes:
+    enabled: true
+
+config:
+  exporters:
+    otlphttp/loki:
+      endpoint: http://loki.monitoring.svc:3100/otlp
+  service:
+    pipelines:
+      logs:
+        exporters: [otlphttp/loki]
+
+resources:
+  requests: { cpu: 20m, memory: 64Mi }
+  limits: { memory: 256Mi }
+
+# also run on the control-plane node, to collect its pods' logs
+tolerations:
+  - key: node-role.kubernetes.io/control-plane
+    operator: Exists
+    effect: NoSchedule

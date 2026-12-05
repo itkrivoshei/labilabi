@@ -1,0 +1,22 @@
+# Secrets and local keys
+.homelab/
+.kube/
+*.kubeconfig
+kubeconfig*
+*.key
+*.pem
+*.age
+.env
+.env.*
+!.env.example
+
+# Terraform: state holds cluster keys and secrets
+terraform/.terraform/
+terraform/*.tfstate*
+terraform/*.tfplan
+terraform/crash*.log
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store

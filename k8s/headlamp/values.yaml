@@ -1,0 +1,5 @@
+# Headlamp: Kubernetes web UI at https://headlamp.lab.localhost
+# Log in with the token from `make token`
+resources:
+  requests: { cpu: 10m, memory: 32Mi }
+  limits: { memory: 192Mi }

@@ -1,0 +1,65 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tailscale
+  namespace: homepage
+spec:
+  ingressClassName: tailscale
+  tls: [{ hosts: [home] }]
+  defaultBackend:
+    service: { name: homepage, port: { number: 80 } }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tailscale
+  namespace: headlamp
+spec:
+  ingressClassName: tailscale
+  tls: [{ hosts: [headlamp] }]
+  defaultBackend:
+    service: { name: headlamp, port: { number: 80 } }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tailscale-grafana
+  namespace: monitoring
+spec:
+  ingressClassName: tailscale
+  tls: [{ hosts: [grafana] }]
+  defaultBackend:
+    service: { name: kube-prometheus-stack-grafana, port: { number: 80 } }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tailscale-prometheus
+  namespace: monitoring
+spec:
+  ingressClassName: tailscale
+  tls: [{ hosts: [prometheus] }]
+  defaultBackend:
+    service: { name: kube-prometheus-stack-prometheus, port: { number: 9090 } }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tailscale
+  namespace: vaultwarden
+spec:
+  ingressClassName: tailscale
+  tls: [{ hosts: [vault] }]
+  defaultBackend:
+    service: { name: vaultwarden, port: { number: 80 } }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tailscale
+  namespace: uptime-kuma
+spec:
+  ingressClassName: tailscale
+  tls: [{ hosts: [uptime] }]
+  defaultBackend:
+    service: { name: uptime-kuma, port: { number: 80 } }

@@ -1,0 +1,47 @@
+# One shared front door for every app: https://<app>.lab.localhost
+# (namespace "gateway" is created in terraform/platform.tf)
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: lab
+  namespace: gateway
+  annotations:
+    cert-manager.io/cluster-issuer: lab-ca # cert-manager makes the *.lab.localhost cert
+spec:
+  gatewayClassName: cilium
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 8080 # host :80 -> node :8080 (kind port mapping)
+      hostname: "*.lab.localhost"
+      allowedRoutes:
+        namespaces:
+          from: All
+    - name: https
+      protocol: HTTPS
+      port: 8443 # host :443 -> node :8443
+      hostname: "*.lab.localhost"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: lab-wildcard-tls
+      allowedRoutes:
+        namespaces:
+          from: All
+---
+# http:// -> https://
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: https-redirect
+  namespace: gateway
+spec:
+  parentRefs:
+    - name: lab
+      sectionName: http
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301

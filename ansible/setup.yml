@@ -1,0 +1,80 @@
+# Sets up a machine to run the lab: base packages, Docker, kernel limits.
+# Run: ansible-playbook setup.yml -K        (from this folder)
+# Dry run: add --check --diff
+- name: Prepare machine for the homelab
+  hosts: lab
+  become: true
+
+  vars:
+    lab_user: "{{ lookup('env', 'USER') }}"
+    deb_arch: "{{ {'x86_64': 'amd64', 'aarch64': 'arm64'}[ansible_facts.architecture] }}"
+    inotify:
+      fs.inotify.max_user_instances: 512
+      fs.inotify.max_user_watches: 524288
+
+  tasks:
+    - name: Base packages
+      ansible.builtin.apt:
+        name: [ca-certificates, curl, git, make, libnss3-tools] # certutil for `make trust-ca`
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    # Docker from the official repo (Ubuntu's docker.io is older)
+    - name: Docker apt key
+      ansible.builtin.get_url:
+        url: https://download.docker.com/linux/ubuntu/gpg
+        dest: /etc/apt/keyrings/docker.asc
+        checksum: sha256:1500c1f56fa9e26b9b8f42452a553675796ade0807cdce11975eb98170b3a570
+        mode: "0644"
+
+    - name: Docker apt repo
+      ansible.builtin.copy:
+        dest: /etc/apt/sources.list.d/docker.sources
+        mode: "0644"
+        content: |
+          Types: deb
+          URIs: https://download.docker.com/linux/ubuntu
+          Suites: {{ ansible_facts.distribution_release }}
+          Components: stable
+          Architectures: {{ deb_arch }}
+          Signed-By: /etc/apt/keyrings/docker.asc
+
+    - name: Docker packages
+      ansible.builtin.apt:
+        name:
+          - docker-ce
+          - docker-ce-cli
+          - containerd.io
+          - docker-buildx-plugin
+          - docker-compose-plugin
+        state: present
+        update_cache: true
+
+    - name: Docker running on boot
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: User can run docker without sudo
+      ansible.builtin.user:
+        name: "{{ lab_user }}"
+        groups: docker
+        append: true
+
+    # kind + log collectors need more file watches than Ubuntu's default
+    - name: Kernel inotify limits
+      ansible.builtin.copy:
+        dest: /etc/sysctl.d/90-homelab.conf
+        mode: "0644"
+        content: |
+          {% for key, value in inotify.items() %}
+          {{ key }}={{ value }}
+          {% endfor %}
+      notify: Apply sysctl
+
+  handlers:
+    - name: Apply sysctl
+      ansible.builtin.command: sysctl -p /etc/sysctl.d/90-homelab.conf
+      changed_when: true
