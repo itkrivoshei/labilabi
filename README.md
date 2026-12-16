@@ -51,6 +51,8 @@ cd ansible && ansible-playbook setup.yml -K    # Docker etc. (log out/in after)
 make up
 ```
 
+Windows PC: build the install USB with `make windows-usb`, see [windows/](windows/README.md).
+
 ## Docs
 
-[tools.md](docs/tools.md) · [machine.md](docs/machine.md)
+[tools.md](docs/tools.md) · [machine.md](docs/machine.md) · [windows](windows/README.md)
