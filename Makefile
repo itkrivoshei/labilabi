@@ -5,7 +5,7 @@ NODES    = $$(docker ps -aq --filter label=io.x-k8s.kind.cluster=$(CLUSTER))
 
 TS_DIR   = .homelab/tailscale
 
-.PHONY: up down apply destroy status ca trust-ca passwords token check tailscale-login tailscale-secret
+.PHONY: up down apply destroy status ca trust-ca passwords token check tailscale-login tailscale-secret couchdb-secret windows-usb
 
 up: ## Start the lab (create on first run, resume after `make down`)
 	@if [ -n "$(NODES)" ]; then \
@@ -69,3 +69,7 @@ tailscale-secret: # put the saved OAuth client into the cluster (skipped if not 
 check: ## Terraform format + validate
 	$(TF) fmt -check -recursive
 	$(TF) init -backend=false -input=false >/dev/null && $(TF) validate
+
+windows-usb: ## Windows 11 install USB: make windows-usb ISO=win11.iso DISK=/dev/sdX [MACHINE=main-pc]
+	@[ -n "$(ISO)" ] && [ -n "$(DISK)" ] || { echo "Use: make windows-usb ISO=win11.iso DISK=/dev/sdX [MACHINE=main-pc]"; exit 1; }
+	sudo windows/make-usb.sh "$(ISO)" "$(DISK)" "$(or $(MACHINE),main-pc)"

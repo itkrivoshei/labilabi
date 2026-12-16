@@ -16,6 +16,11 @@ terraform/*.tfstate*
 terraform/*.tfplan
 terraform/crash*.log
 
+# Windows install: images and leftovers stay local
+*.iso
+*.bak
+windows/*.zip
+
 # Editors / OS
 .vscode/
 .idea/
