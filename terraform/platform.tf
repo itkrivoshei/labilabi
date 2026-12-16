@@ -34,7 +34,7 @@ data "kubectl_path_documents" "platform" {
 
 # Namespaces for apps installed from plain manifests (Helm apps create their own)
 resource "kubectl_manifest" "namespaces" {
-  for_each  = toset(["gateway", "homepage", "vaultwarden", "uptime-kuma"])
+  for_each  = toset(["gateway", "homepage", "vaultwarden", "uptime-kuma", "obsidian"])
   yaml_body = yamlencode({ apiVersion = "v1", kind = "Namespace", metadata = { name = each.key } })
 
   depends_on = [helm_release.cilium]

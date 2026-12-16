@@ -5,7 +5,7 @@ NODES    = $$(docker ps -aq --filter label=io.x-k8s.kind.cluster=$(CLUSTER))
 
 TS_DIR   = .homelab/tailscale
 
-.PHONY: up down apply destroy status ca trust-ca passwords token check tailscale-login tailscale-secret
+.PHONY: up down apply destroy status ca trust-ca passwords token check tailscale-login tailscale-secret couchdb-secret windows-usb
 
 up: ## Start the lab (create on first run, resume after `make down`)
 	@if [ -n "$(NODES)" ]; then \
@@ -16,7 +16,8 @@ up: ## Start the lab (create on first run, resume after `make down`)
 		$(TF) init -input=false && \
 		$(TF) apply -auto-approve -input=false -target=kind_cluster.lab && \
 		$(MAKE) --no-print-directory tailscale-secret && \
-		$(TF) apply -auto-approve -input=false; \
+		$(TF) apply -auto-approve -input=false && \
+		$(MAKE) --no-print-directory couchdb-secret; \
 	fi
 	@kubectl wait --for=condition=Ready pods --all -A --field-selector=status.phase!=Succeeded --timeout=600s >/dev/null && \
 		echo "Lab is up: https://home.lab.localhost"
@@ -26,6 +27,7 @@ down: ## Stop the lab, free RAM, keep everything
 
 apply: tailscale-secret ## After editing files in k8s/ or terraform/: send the changes to the lab
 	@$(TF) apply -auto-approve -input=false | grep -E 'Apply complete|Error' || true
+	@$(MAKE) --no-print-directory couchdb-secret
 	@kubectl -n homepage rollout restart deploy/homepage >/dev/null && echo "Homepage restarted (reads its config again)"
 
 destroy: ## Delete the cluster completely
@@ -45,8 +47,9 @@ trust-ca: ca ## Trust the lab CA in system, Chrome, Firefox (re-run after destro
 		certutil -d sql:$$db -A -t "C,," -n "Homelab CA" -i .homelab/lab-ca.crt && echo "trusted in $$db"; \
 	done
 
-passwords: ## Grafana login
+passwords: ## Grafana and Obsidian sync logins
 	@echo "Grafana  admin / $$(kubectl -n monitoring get secret kube-prometheus-stack-grafana -o jsonpath='{.data.admin-password}' | base64 -d)"
+	@echo "CouchDB  admin / $$(kubectl -n obsidian get secret couchdb -o jsonpath='{.data.password}' | base64 -d)"
 
 token: ## Login token for Headlamp (never expires; Headlamp remembers it)
 	@kubectl -n headlamp get secret lab-admin-token -o jsonpath='{.data.token}' | base64 -d && echo
@@ -65,6 +68,10 @@ tailscale-secret: # put the saved OAuth client into the cluster (skipped if not 
 			--from-file=client_id=$(TS_DIR)/client_id --from-file=client_secret=$(TS_DIR)/client_secret \
 			--dry-run=client -o yaml | kubectl apply -f - >/dev/null; \
 	fi
+
+couchdb-secret: # make the Obsidian sync login once (random password, stays in the cluster)
+	@kubectl -n obsidian get secret couchdb >/dev/null 2>&1 || \
+		kubectl -n obsidian create secret generic couchdb --from-literal=user=admin --from-literal=password=$$(openssl rand -hex 24) >/dev/null
 
 check: ## Terraform format + validate
 	$(TF) fmt -check -recursive

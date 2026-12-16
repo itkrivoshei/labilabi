@@ -63,3 +63,14 @@ spec:
   tls: [{ hosts: [uptime] }]
   defaultBackend:
     service: { name: uptime-kuma, port: { number: 80 } }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tailscale
+  namespace: obsidian
+spec:
+  ingressClassName: tailscale
+  tls: [{ hosts: [obsidian] }]
+  defaultBackend:
+    service: { name: couchdb, port: { number: 80 } }

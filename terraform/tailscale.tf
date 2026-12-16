@@ -32,5 +32,6 @@ resource "kubectl_manifest" "tailscale" {
     kubectl_manifest.homepage,
     kubectl_manifest.vaultwarden,
     kubectl_manifest.uptime_kuma,
+    kubectl_manifest.obsidian,
   ]
 }
