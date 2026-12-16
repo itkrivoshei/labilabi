@@ -10,7 +10,7 @@ metadata:
     gethomepage.dev/name: Vaultwarden
     gethomepage.dev/description: Passwords (Bitwarden apps)
     gethomepage.dev/icon: vaultwarden.png
-    gethomepage.dev/href: https://vault.tail800c53.ts.net
+    gethomepage.dev/href: https://vault.mudskipper-amberjack.ts.net
     gethomepage.dev/pod-selector: app.kubernetes.io/name=vaultwarden
     gethomepage.dev/siteMonitor: http://vaultwarden.vaultwarden.svc/alive
 spec:

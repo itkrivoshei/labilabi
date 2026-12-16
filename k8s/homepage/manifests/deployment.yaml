@@ -28,7 +28,7 @@ spec:
           ports: [{ name: http, containerPort: 3000 }]
           env:
             - name: HOMEPAGE_ALLOWED_HOSTS
-              value: home.lab.localhost,home.tail800c53.ts.net,homepage.homepage.svc
+              value: home.lab.localhost,home.mudskipper-amberjack.ts.net,homepage.homepage.svc
           resources:
             requests: { cpu: 20m, memory: 64Mi }
             limits: { memory: 256Mi }
