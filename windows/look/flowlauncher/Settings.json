@@ -1,0 +1,11 @@
+{
+  "Hotkey": "Alt + Space",
+  "Theme": "Catppuccin Black",
+  "ColorScheme": "Dark",
+  "FirstLaunch": true,
+  "StartFlowLauncherOnSystemStartup": true,
+  "HideOnStartup": true,
+  "IgnoreHotkeysOnFullscreen": true,
+  "AutoUpdates": true,
+  "UseSound": false
+}
