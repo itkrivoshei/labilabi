@@ -1,0 +1,78 @@
+{
+  "$schema": "https://aka.ms/terminal-profiles-schema",
+  "defaultProfile": "{6b69d600-0000-4000-8000-000000000007}",
+  "disabledProfileSources": [ "Windows.Terminal.Azure", "Windows.Terminal.PowershellCore" ],
+  "theme": "Black",
+  "copyFormatting": "none",
+  "warning.multiLinePaste": true,
+  "keybindings": [
+    { "keys": "ctrl+shift+enter", "id": "Terminal.DuplicatePaneAuto" },
+    { "keys": "ctrl+shift+left", "id": "Terminal.PrevTab" },
+    { "keys": "ctrl+shift+right", "id": "Terminal.NextTab" }
+  ],
+  "profiles": {
+    "defaults": {
+      "colorScheme": "Catppuccin Black",
+      "font": { "face": "JetBrainsMono Nerd Font", "size": 11 },
+      "antialiasingMode": "grayscale",
+      "useAcrylic": false,
+      "opacity": 100,
+      "padding": "14",
+      "scrollbarState": "hidden",
+      "cursorShape": "bar",
+      "bellStyle": "taskbar",
+      "historySize": 50000
+    },
+    "list": [
+      {
+        "guid": "{6b69d600-0000-4000-8000-000000000007}",
+        "name": "PowerShell 7",
+        "commandline": "pwsh.exe -NoLogo",
+        "startingDirectory": "%USERPROFILE%"
+      },
+      {
+        "guid": "{61c54bbd-c2c6-5271-96e7-009a87ff44bf}",
+        "name": "Windows PowerShell",
+        "commandline": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+      },
+      {
+        "guid": "{0caa0dad-35be-5f56-a8ff-afceeeaa6101}",
+        "name": "Command Prompt",
+        "commandline": "%SystemRoot%\\System32\\cmd.exe"
+      }
+    ]
+  },
+  "schemes": [
+    {
+      "name": "Catppuccin Black",
+      "background": "#000000",
+      "foreground": "#CDD6F4",
+      "cursorColor": "#F5E0DC",
+      "selectionBackground": "#45475A",
+      "black": "#45475A",
+      "red": "#F38BA8",
+      "green": "#A6E3A1",
+      "yellow": "#F9E2AF",
+      "blue": "#89B4FA",
+      "purple": "#F5C2E7",
+      "cyan": "#94E2D5",
+      "white": "#BAC2DE",
+      "brightBlack": "#6C7086",
+      "brightRed": "#F38BA8",
+      "brightGreen": "#A6E3A1",
+      "brightYellow": "#F9E2AF",
+      "brightBlue": "#89B4FA",
+      "brightPurple": "#F5C2E7",
+      "brightCyan": "#94E2D5",
+      "brightWhite": "#CDD6F4"
+    }
+  ],
+  "themes": [
+    {
+      "name": "Black",
+      "window": { "applicationTheme": "dark", "useMica": false },
+      "tab": { "background": "#11111BFF", "unfocusedBackground": "#000000FF", "showCloseButton": "hover" },
+      "tabRow": { "background": "#000000FF", "unfocusedBackground": "#000000FF" }
+    }
+  ]
+}

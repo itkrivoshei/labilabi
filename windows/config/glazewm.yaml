@@ -2,9 +2,8 @@
 # The shortcuts differ from the GlazeWM defaults where those would take Alt+V, Alt+P, Alt+T and Alt+O
 # away from Claude Code, Alt+Space from the launcher, and Alt+Left/Right from the browser.
 general:
-  # The bar starts and stops together with the window manager.
-  startup_commands: ['shell-exec --hide-window yasbc start']
-  shutdown_commands: ['shell-exec --hide-window yasbc stop']
+  startup_commands: []
+  shutdown_commands: []
   config_reload_commands: []
   focus_follows_cursor: false
   # Alt+2 twice goes back to the workspace where you came from.
@@ -80,8 +79,8 @@ window_rules:
       - window_process: { regex: '(?i)^(cs2|dota2|deadlock|project8|faceit.*)$' }
       # Any game made with Unity, Unreal or SDL (most Steam games), so GlazeWM never moves or resizes a game window.
       - window_class: { regex: '^(UnityWndClass|UnrealWindow|SDL_app)$' }
-      # The launcher and the bar.
-      - window_process: { regex: '(?i)^(Flow\.Launcher|yasb)$' }
+      # The launcher.
+      - window_process: { regex: '(?i)^Flow\.Launcher$' }
       # Picture-in-picture windows of browsers.
       - window_title: { regex: '[Pp]icture.in.[Pp]icture' }
         window_class: { regex: 'Chrome_WidgetWin_1|MozillaDialogClass' }
@@ -155,7 +154,7 @@ keybindings:
   - commands: ['move-workspace --direction right']
     bindings: ['alt+shift+d']
 
-  # Pause all these shortcuts, quit GlazeWM and the bar, reload this file, redraw windows.
+  # Pause all these shortcuts, quit GlazeWM, reload this file, redraw windows.
   - commands: ['wm-toggle-pause']
     bindings: ['alt+shift+p']
   - commands: ['wm-exit']

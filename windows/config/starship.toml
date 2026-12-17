@@ -1,0 +1,32 @@
+# Two-line prompt: folder, git state and run time above, cursor below.
+add_newline = true
+format = "$hostname$directory$git_branch$git_status$python$nodejs$cmd_duration$line_break$character"
+
+[directory]
+style = "bold #b4befe"
+truncation_length = 4
+
+[git_branch]
+symbol = " "
+format = "[$symbol$branch]($style) "
+style = "#cba6f7"
+
+[git_status]
+style = "#f9e2af"
+
+[python]
+format = "[py $version]($style) "
+style = "#9399b2"
+
+[nodejs]
+format = "[node $version]($style) "
+style = "#9399b2"
+
+[cmd_duration]
+min_time = 2000
+format = "[$duration]($style) "
+style = "#9399b2"
+
+[character]
+success_symbol = "[❯](bold #b4befe)"
+error_symbol = "[❯](bold #f38ba8)"
