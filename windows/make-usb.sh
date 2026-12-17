@@ -102,8 +102,8 @@ wimlib-imagex split "$src/sources/install.wim" "$dst/sources/install.swm" 3800
 
 echo "Adding your setup files ..."
 cp "$xml" "$dst/autounattend.xml"
-cp "$here/START-HERE.cmd" "$here/pc-setup.ps1" "$dst/"
-cp -R "$here/look" "$dst/"
+cp "$here/START-HERE.cmd" "$here/setup.ps1" "$here/configuration.winget" "$dst/"
+cp -R "$here/config" "$dst/"
 
 echo "Writing everything to the stick, do not unplug it yet ..."
 sync
