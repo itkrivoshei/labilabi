@@ -1,0 +1,135 @@
+# yaml-language-server: $schema=https://aka.ms/configuration-dsc-schema/0.2
+# The base of the PC: apps and Windows settings. setup.ps1 applies it, as administrator.
+# Change something here, run START-HERE.cmd again, and the PC follows.
+# Check for drift by hand: winget configure test -f configuration.winget
+properties:
+  configurationVersion: 0.2.0
+  resources:
+    # Apps
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: firefox
+      directives: { description: 'Firefox' }
+      settings: { id: Mozilla.Firefox, source: winget }
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: vscode
+      directives: { description: 'VS Code (settings come from Settings Sync)' }
+      settings: { id: Microsoft.VisualStudioCode, source: winget }
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: telegram
+      directives: { description: 'Telegram' }
+      settings: { id: Telegram.TelegramDesktop, source: winget }
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: obsidian
+      directives: { description: 'Obsidian' }
+      settings: { id: Obsidian.Obsidian, source: winget }
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: chatgpt
+      directives: { description: 'ChatGPT app' }
+      settings: { id: OpenAI.ChatGPT, source: winget }
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: claude
+      directives: { description: 'Claude app' }
+      settings: { id: Anthropic.Claude, source: winget }
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: steam
+      directives: { description: 'Steam' }
+      settings: { id: Valve.Steam, source: winget }
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: tailscale
+      directives: { description: 'Tailscale, reaches the lab from anywhere' }
+      settings: { id: Tailscale.Tailscale, source: winget }
+
+    # Console
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: git
+      directives: { description: 'Git' }
+      settings: { id: Git.Git, source: winget }
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: pwsh
+      directives: { description: 'PowerShell 7' }
+      settings: { id: Microsoft.PowerShell, source: winget }
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: font
+      directives: { description: 'JetBrains Mono Nerd Font' }
+      settings: { id: DEVCOM.JetBrainsMonoNerdFont, source: winget }
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: starship
+      directives: { description: 'Starship prompt' }
+      settings: { id: Starship.Starship, source: winget }
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: claude-code
+      directives: { description: 'Claude Code' }
+      settings: { id: Anthropic.ClaudeCode, source: winget }
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: codex
+      directives: { description: 'Codex' }
+      settings: { id: OpenAI.Codex, source: winget }
+
+    # Desktop
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: glazewm
+      directives: { description: 'GlazeWM, tiling windows' }
+      settings: { id: glzr-io.glazewm, source: winget }
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: flow-launcher
+      directives: { description: 'Flow Launcher, Alt+Space' }
+      settings: { id: Flow-Launcher.Flow-Launcher, source: winget }
+
+    # Windows settings
+    - resource: Microsoft.Windows.Settings/WindowsSettings
+      id: windows-settings
+      directives:
+        description: Dark mode, developer mode (needed for symlinks), clean Start menu
+        allowPrerelease: true
+      settings:
+        AppColorMode: Dark
+        SystemColorMode: Dark
+        DeveloperMode: true
+        ShowRecommendedList: false
+
+    # Policies: they survive Windows feature updates
+    - resource: PSDscResources/Registry
+      id: keep-gpu-driver
+      directives: { description: 'Windows Update does not replace the AMD driver' }
+      settings:
+        Key: HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate
+        ValueName: ExcludeWUDriversInQualityUpdate
+        ValueType: Dword
+        ValueData: '1'
+        Force: true
+    - resource: PSDscResources/Registry
+      id: no-suggested-apps
+      directives: { description: 'No suggested apps and ads in Start' }
+      settings:
+        Key: HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\CloudContent
+        ValueName: DisableWindowsConsumerFeatures
+        ValueType: Dword
+        ValueData: '1'
+        Force: true
+    - resource: PSDscResources/Registry
+      id: no-widgets
+      directives: { description: 'No news widgets' }
+      settings:
+        Key: HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Dsh
+        ValueName: AllowNewsAndInterests
+        ValueType: Dword
+        ValueData: '0'
+        Force: true
+    - resource: PSDscResources/Registry
+      id: long-paths
+      directives: { description: 'Long file paths for git and node' }
+      settings:
+        Key: HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\FileSystem
+        ValueName: LongPathsEnabled
+        ValueType: Dword
+        ValueData: '1'
+        Force: true
+    - resource: PSDscResources/Registry
+      id: no-game-capture
+      directives: { description: 'No background game recording' }
+      settings:
+        Key: HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\GameDVR
+        ValueName: AppCaptureEnabled
+        ValueType: Dword
+        ValueData: '0'
+        Force: true

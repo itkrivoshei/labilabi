@@ -1,0 +1,203 @@
+# GlazeWM: windows arrange themselves side by side. After a change: Alt+Shift+R.
+# The shortcuts differ from the GlazeWM defaults where those would take Alt+V, Alt+P, Alt+T and Alt+O
+# away from Claude Code, Alt+Space from the launcher, and Alt+Left/Right from the browser.
+general:
+  startup_commands: []
+  shutdown_commands: []
+  config_reload_commands: []
+  focus_follows_cursor: false
+  # Alt+2 twice goes back to the workspace where you came from.
+  toggle_workspace_on_refocus: true
+  cursor_jump:
+    enabled: true
+    trigger: 'monitor_focus'
+  hide_method: 'cloak'
+  show_all_in_taskbar: false
+
+gaps:
+  scale_with_dpi: true
+  inner_gap: '10px'
+  outer_gap:
+    top: '10px'
+    right: '10px'
+    bottom: '10px'
+    left: '10px'
+
+window_effects:
+  focused_window:
+    border:
+      enabled: true
+      color: '#b4befe'
+    hide_title_bar:
+      enabled: false
+    corner_style:
+      enabled: true
+      style: 'rounded'
+    transparency:
+      enabled: false
+      opacity: '95%'
+  other_windows:
+    border:
+      enabled: true
+      color: '#313244'
+    hide_title_bar:
+      enabled: false
+    corner_style:
+      enabled: true
+      style: 'rounded'
+    transparency:
+      enabled: false
+      opacity: '90%'
+
+window_behavior:
+  # 'floating' gives normal Windows behavior: windows stay where you put them.
+  initial_state: 'tiling'
+  state_defaults:
+    floating:
+      centered: true
+      shown_on_top: false
+    fullscreen:
+      maximized: false
+      shown_on_top: false
+
+workspaces:
+  - name: '1'
+  - name: '2'
+  - name: '3'
+  - name: '4'
+  - name: '5'
+  - name: '6'
+  - name: '7'
+  - name: '8'
+  - name: '9'
+
+window_rules:
+  # Never touch these windows.
+  - commands: ['ignore']
+    match:
+      # Games and the FACEIT app. Add others by the name of their .exe, without ".exe".
+      - window_process: { regex: '(?i)^(cs2|dota2|deadlock|project8|faceit.*)$' }
+      # Any game made with Unity, Unreal or SDL (most Steam games), so GlazeWM never moves or resizes a game window.
+      - window_class: { regex: '^(UnityWndClass|UnrealWindow|SDL_app)$' }
+      # The launcher.
+      - window_process: { regex: '(?i)^Flow\.Launcher$' }
+      # Picture-in-picture windows of browsers.
+      - window_title: { regex: '[Pp]icture.in.[Pp]icture' }
+        window_class: { regex: 'Chrome_WidgetWin_1|MozillaDialogClass' }
+      - window_process: { equals: 'EXCEL' }
+        window_class: { not_regex: 'XLMAIN' }
+      - window_process: { equals: 'WINWORD' }
+        window_class: { not_regex: 'OpusApp' }
+      - window_process: { equals: 'POWERPNT' }
+        window_class: { not_regex: 'PPTFrameClass' }
+
+  # These open as normal, centered windows.
+  - commands: ['set-floating --centered']
+    match:
+      - window_process: { regex: '(?i)^(steam|steamwebhelper|Taskmgr|SystemSettings|CalculatorApp|AMDRSServ|RadeonSoftware)$' }
+      - window_title: { regex: '^(Settings|Calculator)$' }
+        window_process: { equals: 'ApplicationFrameHost' }
+
+binding_modes:
+  # Alt+R, then arrow keys. Escape ends it.
+  - name: 'resize'
+    keybindings:
+      - commands: ['resize --width -2%']
+        bindings: ['h', 'left']
+      - commands: ['resize --width +2%']
+        bindings: ['l', 'right']
+      - commands: ['resize --height +2%']
+        bindings: ['k', 'up']
+      - commands: ['resize --height -2%']
+        bindings: ['j', 'down']
+      - commands: ['wm-disable-binding-mode --name resize']
+        bindings: ['escape', 'enter']
+
+keybindings:
+  # Open a terminal, close a window.
+  - commands: ['shell-exec wt']
+    bindings: ['alt+enter']
+  - commands: ['close']
+    bindings: ['alt+shift+q']
+
+  # Go to the window on the left, down, up, right. With Shift: move the window there.
+  - commands: ['focus --direction left']
+    bindings: ['alt+h']
+  - commands: ['focus --direction down']
+    bindings: ['alt+j']
+  - commands: ['focus --direction up']
+    bindings: ['alt+k']
+  - commands: ['focus --direction right']
+    bindings: ['alt+l']
+  - commands: ['move --direction left']
+    bindings: ['alt+shift+h']
+  - commands: ['move --direction down']
+    bindings: ['alt+shift+j']
+  - commands: ['move --direction up']
+    bindings: ['alt+shift+k']
+  - commands: ['move --direction right']
+    bindings: ['alt+shift+l']
+
+  # Shape of the window: resize, floating, fullscreen, next split direction.
+  - commands: ['wm-enable-binding-mode --name resize']
+    bindings: ['alt+r']
+  - commands: ['toggle-floating --centered']
+    bindings: ['alt+shift+space']
+  - commands: ['toggle-fullscreen']
+    bindings: ['alt+shift+f']
+  - commands: ['toggle-tiling-direction']
+    bindings: ['alt+shift+x']
+
+  # Move the whole workspace to the monitor on the left or right.
+  - commands: ['move-workspace --direction left']
+    bindings: ['alt+shift+a']
+  - commands: ['move-workspace --direction right']
+    bindings: ['alt+shift+d']
+
+  # Pause all these shortcuts, quit GlazeWM, reload this file, redraw windows.
+  - commands: ['wm-toggle-pause']
+    bindings: ['alt+shift+p']
+  - commands: ['wm-exit']
+    bindings: ['alt+shift+e']
+  - commands: ['wm-reload-config']
+    bindings: ['alt+shift+r']
+  - commands: ['wm-redraw']
+    bindings: ['alt+shift+w']
+
+  # Workspaces. With Shift: take the window along.
+  - commands: ['focus --workspace 1']
+    bindings: ['alt+1']
+  - commands: ['move --workspace 1', 'focus --workspace 1']
+    bindings: ['alt+shift+1']
+  - commands: ['focus --workspace 2']
+    bindings: ['alt+2']
+  - commands: ['move --workspace 2', 'focus --workspace 2']
+    bindings: ['alt+shift+2']
+  - commands: ['focus --workspace 3']
+    bindings: ['alt+3']
+  - commands: ['move --workspace 3', 'focus --workspace 3']
+    bindings: ['alt+shift+3']
+  - commands: ['focus --workspace 4']
+    bindings: ['alt+4']
+  - commands: ['move --workspace 4', 'focus --workspace 4']
+    bindings: ['alt+shift+4']
+  - commands: ['focus --workspace 5']
+    bindings: ['alt+5']
+  - commands: ['move --workspace 5', 'focus --workspace 5']
+    bindings: ['alt+shift+5']
+  - commands: ['focus --workspace 6']
+    bindings: ['alt+6']
+  - commands: ['move --workspace 6', 'focus --workspace 6']
+    bindings: ['alt+shift+6']
+  - commands: ['focus --workspace 7']
+    bindings: ['alt+7']
+  - commands: ['move --workspace 7', 'focus --workspace 7']
+    bindings: ['alt+shift+7']
+  - commands: ['focus --workspace 8']
+    bindings: ['alt+8']
+  - commands: ['move --workspace 8', 'focus --workspace 8']
+    bindings: ['alt+shift+8']
+  - commands: ['focus --workspace 9']
+    bindings: ['alt+9']
+  - commands: ['move --workspace 9', 'focus --workspace 9']
+    bindings: ['alt+shift+9']
