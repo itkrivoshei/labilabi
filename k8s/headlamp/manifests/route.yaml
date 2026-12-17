@@ -10,7 +10,7 @@ metadata:
     gethomepage.dev/name: Headlamp
     gethomepage.dev/description: "See what runs (login: make token)"
     gethomepage.dev/icon: headlamp.png
-    gethomepage.dev/href: https://headlamp.tail800c53.ts.net
+    gethomepage.dev/href: https://headlamp.mudskipper-amberjack.ts.net
     gethomepage.dev/pod-selector: app.kubernetes.io/name=headlamp
     gethomepage.dev/siteMonitor: http://headlamp.headlamp.svc
     gethomepage.dev/widget.type: prometheusmetric

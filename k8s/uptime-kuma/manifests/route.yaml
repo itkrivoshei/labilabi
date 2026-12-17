@@ -10,7 +10,7 @@ metadata:
     gethomepage.dev/name: Uptime Kuma
     gethomepage.dev/description: Is everything up?
     gethomepage.dev/icon: uptime-kuma.png
-    gethomepage.dev/href: https://uptime.tail800c53.ts.net
+    gethomepage.dev/href: https://uptime.mudskipper-amberjack.ts.net
     gethomepage.dev/pod-selector: app.kubernetes.io/name=uptime-kuma
     gethomepage.dev/siteMonitor: http://uptime-kuma.uptime-kuma.svc
 spec:
