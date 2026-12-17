@@ -1,0 +1,20 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: couchdb
+  namespace: obsidian
+  annotations:
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/group: Apps
+    gethomepage.dev/weight: "30"
+    gethomepage.dev/name: Obsidian sync
+    gethomepage.dev/description: CouchDB for Self-hosted LiveSync
+    gethomepage.dev/icon: obsidian.png
+    gethomepage.dev/href: https://obsidian.mudskipper-amberjack.ts.net/_utils/
+    gethomepage.dev/pod-selector: app.kubernetes.io/name=couchdb
+    gethomepage.dev/siteMonitor: http://couchdb.obsidian.svc/_up
+spec:
+  parentRefs: [{ name: lab, namespace: gateway, sectionName: https }]
+  hostnames: [obsidian.lab.localhost]
+  rules:
+    - backendRefs: [{ name: couchdb, port: 80 }]
